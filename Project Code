@@ -1,0 +1,168 @@
+import random
+import discord
+from discord.ext import commands
+
+# Botun Discord API'ye bağlanması için gerekli izinler
+intents = discord.Intents.default()
+intents.message_content = True  # Botun mesaj içeriğine erişimine izin veriyoruz.
+
+# Botu başlatıyoruz
+bot = commands.Bot(command_prefix="!", intents=intents)
+
+
+@bot.event
+async def on_ready():
+    print(f"{bot.user} olarak giriş yaptık!")  # Botun başarılı bir şekilde bağlandığını belirten mesaj
+
+
+# İklim değişikliği hakkında özet bilgi
+@bot.command()
+async def iklim(ctx):
+    mesaj = (
+        "**İklim Değişikliği, Küresel Isınma ve Sera Etkisi**"
+        "**İklim Değişikliği:** Küresel ısınmanın tetiklediği yağış rejimlerindeki değişimler, aşırı hava olayları, kuraklık gibi geniş kapsamlı değişimlerdir."
+        "**Sera Etkisi:** Atmosferdeki sera gazlarının ısıyı tutup Dünya'yı ısıtmasıdır ancak insan kaynaklı emisyonlar bu etkiyi artırır."
+        "**Küresel Isınma:** Sera gazlarının artmasıyla Dünya'nın ortalama yüzey sıcaklığının uzun vadede yükselmesidir."
+    )
+    await ctx.send(mesaj)
+
+
+# Çevre dostu tavsiyeler veren komut
+@bot.command()
+async def çevre_tavsiyesi(ctx):
+    tavsiyeler = [
+        "Kısa mesafelerde yürümeyi, bisiklet kullanmayı veya toplu taşımayı tercih edin.",
+        "Kullanmadığınız odalardaki ışıkları ve prizdeki cihazları kapatarak enerji tüketin.",
+        "Muslukları diş fırçalarken veya bulaşık ön yıkamasında gereksiz açık bırakmayın.",
+        "Yerel ve mevsiminde üretilen gıdaları seçerek taşıma kaynaklı emisyonları azaltın.",
+    ]
+    secilen_tavsiye = random.choice(tavsiyeler)
+    await ctx.send(f"Günün çevre dostu tavsiyesi: **{secilen_tavsiye}**")
+
+
+# Geri dönüşüm önerisi
+@bot.command()
+async def geri_donusum(ctx):
+    mesaj = (
+        "**Geri Dönüştürülebilir Malzemeler Rehberi**"
+        "• **Cam:** Şişe ve kavanozlar (kırık camları özel/güvenli şekilde ayırın)."
+        "• **Kağıt ve Karton:** Kutu, gazete, dergi ve defterler (yağlı ve kirli olmamalıdır)."
+        "• **Plastik:** Temiz ve boşaltılmış PET şişeler ile uygun plastik ambalajlar."
+        "• **Metal:** İçecek kutuları ve temizlenmiş konserve kutuları."
+    )
+    await ctx.send(mesaj)
+
+
+# Görsel gönderen komut (!gorsel iklim veya !gorsel geri_donusum)
+@bot.command()
+async def gorsel(ctx, konu: str = "iklim"):
+    gorseller = {
+        "iklim": ("İklim Değişikliği Görseli", "gorseller/iklim.png"),
+        "geri_donusum": ("Geri Dönüşüm Rehberi Görseli", "gorseller/geri_donusum.png"),
+    }
+    secim = gorseller.get(konu.lower())
+
+    if not secim:
+        await ctx.send("Kullanım: `!gorsel iklim` veya `!gorsel geri_donusum`")
+        return
+
+    baslik, dosya_yolu = secim
+    try:
+        await ctx.send(f"**{baslik}**", file=discord.File(dosya_yolu))
+    except FileNotFoundError:
+        await ctx.send(
+            f"`{dosya_yolu}` bulunamadı. Klasör yolunu veya dosya adını kontrol et."
+        )
+
+
+# Kısa çevre gerçeği ve mini aksiyon kartı
+@bot.command()
+async def bilgi_karti(ctx):
+    kartlar = [
+        (
+            "Gıda İsrafı & Metan",
+            "Çöplüklerde çürüyen organik atıklar güçlü bir sera gazı olan metan üretir.",
+            "Bugün öğününü ihtiyacın kadar tabağına al.",
+        ),
+        (
+            "Enerji Tasarrufu",
+            "Elektrik üretiminin önemli bir kısmı hâlâ fosil yakıtlara dayanabilir.",
+            "Çıktığın odanın ışığını kapat ve şarj aletlerini prizde unutma.",
+        ),
+        (
+            "Tek Kullanımlık Plastikler",
+            "Plastik üretimi ve atık yönetimi hem kaynak tüketir hem doğaya zarar verir.",
+            "Yanında matara veya bez çanta taşımayı alışkanlık haline getir.",
+        ),
+    ]
+    konu, gercek, aksiyon = random.choice(kartlar)
+    await ctx.send(
+        f"**Bilgi Kartı — {konu}**\n"
+        f"• **Gerçek:** {gercek}\n"
+        f"• **Bugünkü Adım:** {aksiyon}"
+    )
+
+
+# İklim değişikliği quizi
+quiz_sorulari = [
+    {
+        "soru": "Atmosferde en yaygın bulunan ve sera etkisini artıran ana gazlardan biri hangisidir?",
+        "secenekler": "A) Argon B) Karbondioksit C) Helyum D) Neon",
+        "dogru": "B",
+        "bilgi": "Fosil yakıtların yanmasıyla artan karbondioksit (CO₂), ısıyı atmosferde tutarak küresel ısınmayı hızlandırır.",
+    },
+    {
+        "soru": "Geri dönüşümde yağlı pizza kutuları genellikle neden ayrı/dikkatli değerlendirilir?",
+        "secenekler": "A) Çok ağır oldukları için B) Yağ, kağıt liflerinin ayrışmasını zorlaştırdığı için C) Camla karıştıkları için D) Metal içerdikleri için",
+        "dogru": "B",
+        "bilgi": "Kağıt geri dönüşümünde liflerin temiz olması önemlidir; yağlı kısımlar geri dönüşüm sürecini bozabilir.",
+    },
+    {
+        "soru": "Çöplüklerde biriken organik atıkların oksijensiz ortamda çürümesiyle hangi güçlü sera gazı oluşur?",
+        "secenekler": "A) Metan B) Ozon C) Azot D) Kripton",
+        "dogru": "A",
+        "bilgi": "Metan, kısa vadede karbondioksite göre çok daha güçlü bir sera gazıdır; gıda israfını azaltmak bunu önler.",
+    },
+]
+
+
+@bot.command()
+async def quiz(ctx):
+    soru_verisi = random.choice(quiz_sorulari)
+
+    await ctx.send(
+        f"**İklim & Çevre Bilgi Sorusu**\n"
+        f"{soru_verisi['soru']}\n\n"
+        f"{soru_verisi['secenekler']}\n\n"
+        f"*15 saniye içinde A, B, C veya D yaz.*"
+    )
+
+    def kontrol(mesaj):
+        return (
+            mesaj.author == ctx.author
+            and mesaj.channel == ctx.channel
+            and mesaj.content.strip().upper() in ["A", "B", "C", "D"]
+        )
+
+    try:
+        cevap = await bot.wait_for("message", check=kontrol, timeout=15.0)
+        secim = cevap.content.strip().upper()
+
+        if secim == soru_verisi["dogru"]:
+            await ctx.send(
+                f"Doğru {ctx.author.mention}! 🎉\n"
+                f"**Bilgi Notu:** {soru_verisi['bilgi']}"
+            )
+        else:
+            await ctx.send(
+                f"Yanlış oldu, doğru cevap **{soru_verisi['dogru']}** idi.\n"
+                f"**Bilgi Notu:** {soru_verisi['bilgi']}"
+            )
+    except TimeoutError:
+        await ctx.send(
+            f"Süre doldu! Doğru cevap **{soru_verisi['dogru']}** idi.\n"
+            f"**Bilgi Notu:** {soru_verisi['bilgi']}"
+        )
+
+
+bot.run("TOKEN GİRİNİZ")
