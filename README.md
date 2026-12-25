@@ -12,6 +12,8 @@ Shares actionable steps and practical advice that individuals can take for a mor
 Promotes proper waste sorting by reminding users which materials can be recycled.
 ### Waste Reduction Tips: 
 Offers methods to avoid single-use plastics and minimize household waste.
+### Facts About Climate Change:
+Gives user some facts about climate change.
 
 ## Used Technologies:
 - Programming Language: Python
